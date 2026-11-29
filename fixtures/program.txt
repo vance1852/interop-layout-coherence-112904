@@ -1,5 +1,23 @@
+# 算力演示柜布局声明：两个后端共用同一批特征。
+# 一个把颜色拆成小块放到尾维（block），另一个接受跨步视图（plain 加视图）。
+
 axes sample=2, channel=5, x=3
+
+# 具名变换：轴名在应用处的作用域内解析，维度约束在应用时核对。
+transform split4 = split(channel,4,pad=-99)
+transform transpose = order(sample,channel.outer,x,channel.inner)
+transform slice-tail = slice(channel,4,5)
+transform broadcast-sample = broadcast(sample,4)
+transform write-view = write()
+
+# 实体布局：轴表形式直接给出轴序；管道形式从规范布局出发逐段求值。
 layout plain = [sample,x,channel]
-layout block = split(channel,4,pad=-99) |> order(sample,channel.outer,x,channel.inner)
-view tail = slice(channel,4,5)
+layout block = split4 |> transpose
+
+# 视图：不物化，只记录偏移与跨步。
+view head = slice(channel,0,4)
+view tail = slice-tail
+view replay = broadcast-sample
+
+# 归约口径：求和必须排除填充。
 reduce sum(channel) excludes padding

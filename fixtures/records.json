@@ -68,6 +68,13 @@
         "broadcast-sample",
         "write-view"
       ]
+    },
+    {
+      "id": "c",
+      "ops": [
+        "split4",
+        "transpose"
+      ]
     }
   ],
   "readback": [
